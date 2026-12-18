@@ -68,6 +68,356 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     const formCrud = document.getElementById("form-crud");
+    const voiceStatus = document.getElementById("voice-status");
+    const SpeechRecognition = window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+    let botaoAudioAtivo = null;
+    const nomesCategorias = {
+        2: "Frutas",
+        3: "Verduras",
+        4: "Legumes",
+        5: "Raízes",
+        6: "Grãos",
+        7: "Temperos",
+        8: "Hortaliças",
+        9: "Derivados",
+        10: "Orgânicos",
+        11: "Artesanais"
+    };
+
+    function atualizarVoiceStatus(mensagem) {
+        if (voiceStatus) {
+            voiceStatus.textContent = mensagem;
+        }
+    }
+
+    function normalizarPreco(transcricao) {
+        const texto = transcricao
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[,.](?=\d)/g, ".")
+            .replace(/\s+/g, " ")
+            .trim();
+        const textoSemPrefixo = texto.replace(
+            /^(?:o )?(?:preco|valor)(?:\s+(?:e|de))?\s+/,
+            ""
+        );
+        const valorDireto = textoSemPrefixo.match(
+            /^(\d+)(?:[,.](\d{1,2}))?$/
+        );
+
+        if (valorDireto) {
+            return `${valorDireto[1]}${valorDireto[2] ? `.${valorDireto[2]}` : ""}`;
+        }
+
+        function converterPalavrasParaNumero(textoNumerico) {
+            const numeros = {
+                zero: 0,
+                um: 1,
+                uma: 1,
+                dois: 2,
+                duas: 2,
+                três: 3,
+                tres: 3,
+                quatro: 4,
+                cinco: 5,
+                seis: 6,
+                sete: 7,
+                oito: 8,
+                nove: 9,
+                dez: 10,
+                onze: 11,
+                doze: 12,
+                treze: 13,
+                quatorze: 14,
+                catorze: 14,
+                quinze: 15,
+                dezesseis: 16,
+                dezessete: 17,
+                dezoito: 18,
+                dezenove: 19,
+                vinte: 20,
+                trinta: 30,
+                quarenta: 40,
+                cinquenta: 50,
+                sessenta: 60,
+                setenta: 70,
+                oitenta: 80,
+                noventa: 90,
+                cem: 100,
+                cento: 100,
+                duzentos: 200,
+                trezentos: 300,
+                quatrocentos: 400,
+                quinhentos: 500,
+                seiscentos: 600,
+                setecentos: 700,
+                oitocentos: 800,
+                novecentos: 900
+            };
+
+            const partes = textoNumerico
+                .replace(/\be\b/g, "")
+                .split(/\s+/)
+                .filter(Boolean);
+            let total = 0;
+
+            partes.forEach((parte) => {
+                if (/^\d+$/.test(parte)) {
+                    total += Number(parte);
+                } else {
+                    total += numeros[parte] ?? 0;
+                }
+            });
+
+            return total;
+        }
+
+        const partesComUnidade = textoSemPrefixo.match(
+            /^(.+?)\s+reais?(?:\s+e\s+(.+?)(?:\s+centavos?)?)?$/
+        );
+
+        if (partesComUnidade) {
+            const reais = converterPalavrasParaNumero(partesComUnidade[1]);
+            const centavos = converterPalavrasParaNumero(
+                partesComUnidade[2] || "zero"
+            );
+
+            if (reais > 0) {
+                return `${reais}.${String(centavos).padStart(2, "0")}`;
+            }
+        }
+
+        const valor = converterPalavrasParaNumero(textoSemPrefixo);
+
+        return valor > 0 ? String(valor) : "";
+    }
+
+    function iniciarDitado(botao) {
+        const campo = document.getElementById(
+            botao.dataset.dictationTarget
+        );
+
+        if (!campo) {
+            return;
+        }
+
+        if (!SpeechRecognition) {
+            atualizarVoiceStatus(
+                "Seu navegador não oferece reconhecimento de voz. Use Chrome ou Edge."
+            );
+            return;
+        }
+
+        const reconhecimento = new SpeechRecognition();
+        reconhecimento.lang = "pt-BR";
+        reconhecimento.interimResults = false;
+        reconhecimento.continuous = false;
+
+        botao.setAttribute("aria-pressed", "true");
+        atualizarVoiceStatus("Ouvindo... fale o conteúdo do campo.");
+
+        reconhecimento.onresult = (evento) => {
+            const transcricao = evento.results[0][0].transcript.trim();
+
+            campo.value = campo.id === "preco"
+                ? normalizarPreco(transcricao)
+                : transcricao;
+
+            campo.dispatchEvent(new Event("input", { bubbles: true }));
+            atualizarVoiceStatus(
+                `Transcrição adicionada ao campo ${campo.id}.`
+            );
+        };
+
+        reconhecimento.onerror = (evento) => {
+            const mensagens = {
+                "not-allowed": "Permissão para usar o microfone foi negada.",
+                "no-speech": "Nenhuma fala foi detectada. Tente novamente.",
+                "audio-capture": "Não foi possível acessar o microfone."
+            };
+
+            atualizarVoiceStatus(
+                mensagens[evento.error] ||
+                "Não foi possível reconhecer a fala."
+            );
+        };
+
+        reconhecimento.onend = () => {
+            botao.setAttribute("aria-pressed", "false");
+        };
+
+        reconhecimento.start();
+    }
+
+    function obterTextoConteudo(botao) {
+        const campo = document.getElementById(
+            botao.dataset.speechTarget
+        );
+
+        if (!campo) {
+            return "";
+        }
+
+        let texto = "";
+
+        if (campo.tagName === "SELECT") {
+            texto = campo.options[campo.selectedIndex]?.text || "";
+        } else {
+            texto = campo.value;
+        }
+
+        const rotulo = botao.dataset.speechLabel || campo.id;
+        const mensagem = texto
+            ? `${rotulo}: ${texto}`
+            : `${rotulo}: conteúdo vazio`;
+
+        return mensagem;
+    }
+
+    async function falarTexto(texto, aguardar = false) {
+        if (!("speechSynthesis" in window)) {
+            atualizarVoiceStatus(
+                "Seu navegador não oferece leitura por áudio."
+            );
+            return Promise.resolve();
+        }
+
+        window.speechSynthesis.cancel();
+        const fala = new SpeechSynthesisUtterance(texto);
+        fala.lang = "pt-BR";
+        atualizarVoiceStatus(`Lendo: ${texto}`);
+
+        if (!aguardar) {
+            window.speechSynthesis.speak(fala);
+            return;
+        }
+
+        return new Promise((resolve) => {
+            const tempoLimite = setTimeout(resolve, 10000);
+
+            fala.onend = () => {
+                clearTimeout(tempoLimite);
+                resolve();
+            };
+
+            fala.onerror = () => {
+                clearTimeout(tempoLimite);
+                resolve();
+            };
+
+            window.speechSynthesis.speak(fala);
+        });
+    }
+
+    function restaurarBotaoAudio(botao) {
+        if (!botao) return;
+
+        botao.setAttribute("aria-pressed", "false");
+        botao.setAttribute(
+            "aria-label",
+            botao.dataset.speechOriginalLabel || "Ouvir"
+        );
+        botao.innerHTML =
+            botao.dataset.speechOriginalText || "🔊 Ouvir";
+    }
+
+    function alternarAudio(botao, texto) {
+        if (!botao) return;
+
+        if (!("speechSynthesis" in window)) {
+            atualizarVoiceStatus(
+                "Seu navegador não oferece leitura por áudio."
+            );
+            return;
+        }
+
+        if (botaoAudioAtivo === botao) {
+            window.speechSynthesis.cancel();
+            restaurarBotaoAudio(botao);
+            botaoAudioAtivo = null;
+            atualizarVoiceStatus("Áudio interrompido.");
+            return;
+        }
+
+        if (botaoAudioAtivo) {
+            window.speechSynthesis.cancel();
+            restaurarBotaoAudio(botaoAudioAtivo);
+        }
+
+        botaoAudioAtivo = botao;
+        botao.dataset.speechOriginalLabel ??=
+            botao.getAttribute("aria-label") || "Ouvir";
+        botao.dataset.speechOriginalText ??= botao.innerHTML;
+        botao.setAttribute("aria-pressed", "true");
+        botao.setAttribute("aria-label", "Parar áudio");
+        botao.innerHTML = "⏹ Parar áudio";
+
+        const fala = new SpeechSynthesisUtterance(texto);
+        fala.lang = "pt-BR";
+        fala.onend = () => {
+            restaurarBotaoAudio(botao);
+            if (botaoAudioAtivo === botao) {
+                botaoAudioAtivo = null;
+            }
+        };
+        fala.onerror = () => {
+            restaurarBotaoAudio(botao);
+            if (botaoAudioAtivo === botao) {
+                botaoAudioAtivo = null;
+            }
+        };
+
+        window.speechSynthesis.speak(fala);
+        atualizarVoiceStatus(`Lendo: ${texto}`);
+    }
+
+    window.falarTexto = falarTexto;
+
+    function falarRelatorio(evento) {
+        const lerValor = (id) =>
+            document.getElementById(id)?.textContent.trim() || "não informado";
+        const categorias = document
+            .getElementById("relatorio-categorias-lista")
+            ?.textContent
+            .replace(/\s+/g, " ")
+            .trim();
+
+        const partes = [
+            "Meu relatório.",
+            `Produtos cadastrados: ${lerValor("relatorio-produtos")}.`,
+            `Categorias utilizadas: ${lerValor("relatorio-categorias")}.`,
+            `Produção registrada: ${lerValor("relatorio-producao")}.`,
+            `Valor médio dos produtos: ${lerValor("relatorio-preco-medio")}.`,
+            `Última colheita: ${lerValor("relatorio-ultima-colheita")}.`,
+            `Registros: ${lerValor("relatorio-registros")}.`,
+            `Quantidade total: ${lerValor("relatorio-quantidade-total")}.`
+        ];
+
+        if (categorias) {
+            partes.push(`Produtos por categoria: ${categorias}.`);
+        }
+
+        alternarAudio(
+            evento.currentTarget,
+            partes.join(" ")
+        );
+    }
+
+    document.querySelectorAll("[data-dictation-target]").forEach((botao) => {
+        botao.addEventListener("click", () => iniciarDitado(botao));
+    });
+
+    document.querySelectorAll("[data-speech-target]").forEach((botao) => {
+        botao.addEventListener("click", () => {
+            alternarAudio(botao, obterTextoConteudo(botao));
+        });
+    });
+
+    document.querySelectorAll("[data-speech-report]").forEach((botao) => {
+        botao.addEventListener("click", falarRelatorio);
+    });
 
     function lerImagemComoDataUrl(arquivo) {
         return new Promise((resolve, reject) => {
@@ -238,6 +588,16 @@ document.addEventListener("DOMContentLoaded", () => {
             produtos.forEach((produto) => {
                 const linha =
                     document.createElement("tr");
+                const nomeCategoria =
+                    nomesCategorias[String(produto.id_categoria)] ||
+                    `Categoria ${produto.id_categoria}`;
+                const textoProduto = [
+                    `Produto: ${produto.nome || "sem nome"}`,
+                    `Categoria: ${nomeCategoria}`,
+                    `Preço: R$ ${Number(produto.preco || 0).toFixed(2).replace(".", ",")}`,
+                    `Descrição: ${produto.descricao || "não informada"}`,
+                    "Ações disponíveis: editar, excluir e ouvir."
+                ].join(". ");
 
                 const imagemHtml = produto.imagem
                     ? `<a href="${produto.imagem}" target="_blank" rel="noopener noreferrer" title="Abrir imagem em nova aba">
@@ -255,7 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
 
                     <td>
-                        ${produto.id_categoria}
+                        ${escaparHtml(nomeCategoria)}
                     </td>
 
                     <td>
@@ -266,15 +626,28 @@ document.addEventListener("DOMContentLoaded", () => {
                         <button
                             type="button"
                             class="btn-editar"
-                            data-id="${produto.id_produto}">
+                            data-id="${produto.id_produto}"
+                            aria-label="Editar produto ${escaparHtml(produto.nome)}">
                             Editar
                         </button>
 
                         <button
                             type="button"
                             class="btn-excluir"
-                            data-id="${produto.id_produto}">
+                            data-id="${produto.id_produto}"
+                            aria-label="Excluir produto ${escaparHtml(produto.nome)}">
                             Excluir
+                        </button>
+
+                        <button
+                            type="button"
+                            class="voice-button btn-ouvir-produto"
+                            data-speech-text="${escaparHtml(textoProduto)}"
+                            data-speech-aria-label="Ouvir informações do produto ${escaparHtml(produto.nome)}"
+                            aria-label="Ouvir informações do produto ${escaparHtml(produto.nome)}"
+                            aria-pressed="false"
+                        >
+                            🔊 Ouvir
                         </button>
                     </td>
                 `;
@@ -298,6 +671,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (produto) {
                         editarProduto(produto);
                     }
+                });
+            });
+
+            document.querySelectorAll(".btn-ouvir-produto").forEach((botao) => {
+                botao.addEventListener("click", () => {
+                    alternarAudio(botao, botao.dataset.speechText);
                 });
             });
 
@@ -346,19 +725,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const totalProdutos = produtos.length;
         const categorias = new Map();
         const unidades = new Map();
-        const nomesCategorias = {
-            2: "Frutas",
-            3: "Verduras",
-            4: "Legumes",
-            5: "Raízes",
-            6: "Grãos",
-            7: "Temperos",
-            8: "Hortaliças",
-            9: "Derivados",
-            10: "Orgânicos",
-            11: "Artesanais"
-        };
-
         produtos.forEach((produto) => {
             const categoria = String(produto.id_categoria);
             const unidade = produto.unidade_medida || "Não informada";
@@ -701,9 +1067,12 @@ if (document.getElementById("lista-itens")) {
 // BOTÃO DE EXCLUIR PRODUTO
 
 async function excluirProduto(id_produto) {
-    const confirmar = confirm(
-        "Tem certeza que deseja excluir este produto?"
-    );
+    const mensagemConfirmacao =
+        "Tem certeza que deseja excluir este produto?";
+
+    await window.falarTexto(mensagemConfirmacao, true);
+
+    const confirmar = confirm(mensagemConfirmacao);
 
     if (!confirmar) {
         return;

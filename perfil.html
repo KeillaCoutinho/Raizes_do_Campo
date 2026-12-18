@@ -195,6 +195,26 @@
                             Título
                         </label>
 
+                        <div class="voice-actions">
+                            <button
+                                type="button"
+                                class="voice-button"
+                                data-dictation-target="titulo"
+                                aria-label="Ditar o título do produto"
+                            >
+                                🎤 Ditar
+                            </button>
+                            <button
+                                type="button"
+                                class="voice-button"
+                                data-speech-target="titulo"
+                                data-speech-label="Título"
+                                aria-label="Ouvir o título do produto"
+                            >
+                                🔊 Ouvir
+                            </button>
+                        </div>
+
                         <input
                             type="text"
                             id="titulo"
@@ -212,6 +232,18 @@
                         <label for="categoria">
                             Categoria
                         </label>
+
+                        <div class="voice-actions">
+                            <button
+                                type="button"
+                                class="voice-button"
+                                data-speech-target="categoria"
+                                data-speech-label="Categoria"
+                                aria-label="Ouvir a categoria selecionada"
+                            >
+                                🔊 Ouvir categoria
+                            </button>
+                        </div>
 
                         <select
                             id="categoria"
@@ -275,6 +307,26 @@
                             Preço (R$)
                         </label>
 
+                        <div class="voice-actions">
+                            <button
+                                type="button"
+                                class="voice-button"
+                                data-dictation-target="preco"
+                                aria-label="Ditar o preço do produto"
+                            >
+                                🎤 Ditar
+                            </button>
+                            <button
+                                type="button"
+                                class="voice-button"
+                                data-speech-target="preco"
+                                data-speech-label="Preço"
+                                aria-label="Ouvir o preço do produto"
+                            >
+                                🔊 Ouvir
+                            </button>
+                        </div>
+
                         <input
                             type="number"
                             step="0.01"
@@ -310,6 +362,26 @@
                             Descrição
                         </label>
 
+                        <div class="voice-actions">
+                            <button
+                                type="button"
+                                class="voice-button"
+                                data-dictation-target="descricao"
+                                aria-label="Ditar a descrição do produto"
+                            >
+                                🎤 Ditar
+                            </button>
+                            <button
+                                type="button"
+                                class="voice-button"
+                                data-speech-target="descricao"
+                                data-speech-label="Descrição"
+                                aria-label="Ouvir a descrição do produto"
+                            >
+                                🔊 Ouvir
+                            </button>
+                        </div>
+
                         <textarea
                             id="descricao"
                             rows="4"
@@ -318,6 +390,12 @@
 
                     </div>
 
+                    <p
+                        id="voice-status"
+                        class="voice-status"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
 
                     <!-- Botão -->
 
@@ -437,6 +515,15 @@
                         <strong id="relatorio-status">
                             Aguardando dados...
                         </strong>
+
+                        <button
+                            type="button"
+                            class="voice-button"
+                            data-speech-report
+                            aria-label="Ouvir as informações do relatório"
+                        >
+                            🔊 Ouvir relatório
+                        </button>
 
                     </div>
 
