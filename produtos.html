@@ -12,6 +12,7 @@
     <title>Produtos | Raízes do Campo</title>
 
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/modal-carrinho.css">
 
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
@@ -63,6 +64,14 @@
 
                 <li>
                     <a href="login.html" class="nav-login">Entrar</a>
+                </li>
+
+                <li>
+                    <a href="perfil.html">Meu perfil</a>
+                </li>
+
+                <li>
+                    <a href="carrinho.html" class="nav-cart">🛒 Carrinho</a>
                 </li>
 
             </ul>
@@ -237,7 +246,12 @@
                     class="produto-card"
                     data-categoria="frutas"
                     data-nome="laranja"
-                    data-preco="4.50">
+                    data-preco="4.50"
+                    data-id="demo-laranja"
+                    data-produtor-id=""
+                    data-produtor="Produtor local"
+                    data-endereco="Estrada do Campo, 120 - Zona Rural"
+                    data-unidade="kg">
 
                     <div class="produto-imagem produto-laranja">
 
@@ -295,8 +309,9 @@
 
                             <button
                                 type="button"
-                                class="btn-produto">
-                                Ver detalhes
+                                class="btn-produto"
+                                data-adicionar>
+                                Adicionar ao carrinho
                             </button>
 
                         </div>
@@ -312,7 +327,12 @@
                     class="produto-card"
                     data-categoria="legumes"
                     data-nome="cenoura"
-                    data-preco="5.00">
+                    data-preco="5.00"
+                    data-id="demo-cenoura"
+                    data-produtor-id=""
+                    data-produtor="Produtor local"
+                    data-endereco="Estrada do Campo, 120 - Zona Rural"
+                    data-unidade="kg">
 
                     <div class="produto-imagem produto-cenoura">
 
@@ -364,8 +384,9 @@
 
                             <button
                                 type="button"
-                                class="btn-produto">
-                                Ver detalhes
+                                class="btn-produto"
+                                data-adicionar>
+                                Adicionar ao carrinho
                             </button>
 
                         </div>
@@ -381,7 +402,12 @@
                     class="produto-card"
                     data-categoria="verduras"
                     data-nome="alface"
-                    data-preco="3.50">
+                    data-preco="3.50"
+                    data-id="demo-alface"
+                    data-produtor-id=""
+                    data-produtor="Produtor local"
+                    data-endereco="Estrada do Campo, 120 - Zona Rural"
+                    data-unidade="un.">
 
                     <div class="produto-imagem produto-alface">
 
@@ -433,8 +459,9 @@
 
                             <button
                                 type="button"
-                                class="btn-produto">
-                                Ver detalhes
+                                class="btn-produto"
+                                data-adicionar>
+                                Adicionar ao carrinho
                             </button>
 
                         </div>
@@ -450,7 +477,12 @@
                     class="produto-card"
                     data-categoria="outros"
                     data-nome="tomate"
-                    data-preco="6.00">
+                    data-preco="6.00"
+                    data-id="demo-tomate"
+                    data-produtor-id=""
+                    data-produtor="Produtor local"
+                    data-endereco="Estrada do Campo, 120 - Zona Rural"
+                    data-unidade="kg">
 
                     <div class="produto-imagem produto-tomate">
 
@@ -502,8 +534,9 @@
 
                             <button
                                 type="button"
-                                class="btn-produto">
-                                Ver detalhes
+                                class="btn-produto"
+                                data-adicionar>
+                                Adicionar ao carrinho
                             </button>
 
                         </div>
@@ -552,6 +585,46 @@
         </section>
 
     </main>
+
+    <dialog id="modalCarrinho" class="modal-carrinho">
+        <form method="dialog" id="formAdicionarCarrinho" class="modal-carrinho-conteudo">
+            <div class="modal-cabecalho">
+                <div>
+                    <span class="section-tag">Adicionar ao carrinho</span>
+                    <h2 id="modalProdutoNome">Produto</h2>
+                </div>
+                <button type="button" id="fecharModalCarrinho" class="modal-fechar" aria-label="Fechar">×</button>
+            </div>
+
+            <p>Escolha onde você irá buscar o produto:</p>
+
+            <label class="opcao-retirada">
+                <input type="radio" name="metodo-retirada" value="produtor" required>
+                <span>
+                    <strong>Buscar com o produtor</strong>
+                    <small id="enderecoProdutorModal">Endereço do produtor</small>
+                </span>
+            </label>
+
+            <label class="opcao-retirada">
+                <input type="radio" name="metodo-retirada" value="ponto-coleta" required>
+                <span>
+                    <strong>Buscar no ponto de coleta</strong>
+                    <small>Rua das Hortas, 125 - Feira Central, Vitória da Conquista - BA</small>
+                    <small>Funcionamento: sábados, das 8h às 12h</small>
+                </span>
+            </label>
+
+            <label for="quantidadeCarrinho" class="campo-carrinho">
+                Quantidade
+                <input id="quantidadeCarrinho" type="number" min="1" step="1" value="1" required>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-modal-carrinho">
+                Confirmar e adicionar
+            </button>
+        </form>
+    </dialog>
 
 
     <!-- ================= FOOTER ================= -->

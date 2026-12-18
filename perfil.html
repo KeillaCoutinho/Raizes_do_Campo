@@ -8,6 +8,7 @@
     <title>Painel do Usuário - Raízes do Campo</title>
 
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/pedidos.css">
 </head>
 
 <body>
@@ -157,12 +158,68 @@
 
         </section>
 
+        <!-- =========================================
+             ÁREA EXCLUSIVA DO CONSUMIDOR
+        ========================================== -->
+
+        <section id="area-consumidor" class="card-dashboard pedidos-dashboard">
+            <div class="pedidos-cabecalho">
+                <div>
+                    <span class="card-kicker">Acompanhamento</span>
+                    <h2>Meus pedidos</h2>
+                    <p>Veja quando seu pedido está sendo separado e quando estará pronto para coleta.</p>
+                </div>
+                <button
+                    type="button"
+                    id="ouvir-meus-pedidos"
+                    class="voice-button"
+                    aria-label="Ouvir resumo dos meus pedidos"
+                    aria-pressed="false"
+                >
+                    🔊 Ouvir pedidos
+                </button>
+            </div>
+
+            <p id="meus-pedidos-status" class="pedidos-status" role="status" aria-live="polite">
+                Carregando pedidos...
+            </p>
+            <div id="lista-meus-pedidos" class="lista-pedidos" aria-live="polite"></div>
+        </section>
+
 
         <!-- =========================================
              ÁREA EXCLUSIVA DO PRODUTOR
         ========================================== -->
 
         <div id="area-produtor">
+
+            <!-- =====================================
+                 PEDIDOS RECEBIDOS
+            ====================================== -->
+
+            <section class="card-dashboard pedidos-dashboard">
+                <div class="pedidos-cabecalho">
+                    <div>
+                        <span class="card-kicker">Vendas</span>
+                        <h2>Pedidos recebidos</h2>
+                        <p>Confirme quando os produtos estiverem separados, embalados e prontos para retirada.</p>
+                    </div>
+                    <button
+                        type="button"
+                        id="ouvir-pedidos-produtor"
+                        class="voice-button"
+                        aria-label="Ouvir resumo dos pedidos recebidos"
+                        aria-pressed="false"
+                    >
+                        🔊 Ouvir pedidos
+                    </button>
+                </div>
+
+                <p id="pedidos-produtor-status" class="pedidos-status" role="status" aria-live="polite">
+                    Carregando pedidos...
+                </p>
+                <div id="lista-pedidos-produtor" class="lista-pedidos" aria-live="polite"></div>
+            </section>
 
 
             <!-- =====================================
@@ -838,6 +895,55 @@
         </div>
 
     </main>
+
+    <dialog id="modal-chat-pedido" class="modal-chat-pedido">
+        <div class="modal-chat-conteudo">
+            <div class="modal-chat-cabecalho">
+                <div>
+                    <span class="card-kicker">Conversa do pedido</span>
+                    <h2 id="chat-pedido-titulo">Chat do pedido</h2>
+                </div>
+                <button
+                    type="button"
+                    id="fechar-chat-pedido"
+                    class="historico-fechar"
+                    aria-label="Fechar chat"
+                >
+                    ×
+                </button>
+            </div>
+
+            <button
+                type="button"
+                id="ouvir-chat-pedido"
+                class="voice-button"
+                aria-label="Ouvir conversa do pedido"
+                aria-pressed="false"
+            >
+                🔊 Ouvir conversa
+            </button>
+
+            <div
+                id="chat-pedido-mensagens"
+                class="chat-pedido-mensagens"
+                aria-live="polite"
+            ></div>
+
+            <p id="chat-pedido-status" class="chat-pedido-status" role="status"></p>
+
+            <form id="form-chat-pedido" class="form-chat-pedido">
+                <label for="chat-pedido-mensagem">Mensagem</label>
+                <textarea
+                    id="chat-pedido-mensagem"
+                    rows="3"
+                    maxlength="500"
+                    required
+                    placeholder="Digite sua mensagem..."
+                ></textarea>
+                <button type="submit" class="btn-primary">Enviar mensagem</button>
+            </form>
+        </div>
+    </dialog>
 
 
 

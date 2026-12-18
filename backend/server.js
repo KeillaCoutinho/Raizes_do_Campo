@@ -6,12 +6,15 @@ const express = require('express');
 const pool = require('./config/database');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 
 const produtoRoutes = require('./routes/produtoRoutes');
 const categoriaRoutes = require('./routes/categoriaRoutes');
 const contatoRoutes = require('./routes/contatoRoutes');
 const consumidorRoutes = require('./routes/consumidorRoutes');
 const produtorRoutes = require('./routes/produtorRoutes');
+const pedidoRoutes = require('./routes/pedidoRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 
 const session = require('express-session');
 
@@ -59,6 +62,8 @@ app.use(categoriaRoutes);
 app.use(contatoRoutes);
 app.use(consumidorRoutes);
 app.use(produtorRoutes);
+app.use(pedidoRoutes);
+app.use(chatRoutes);
 
 app.get('/teste-banco', async (req, res) => {
     try {
@@ -78,6 +83,22 @@ app.get('/teste-banco', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Servidor rodando em http://localhost:${PORT}`);
-});
+async function iniciarServidor() {
+    try {
+        const migracaoPedidos = fs.readFileSync(
+            path.resolve(__dirname, 'migrations/pedidos.sql'),
+            'utf8'
+        );
+
+        await pool.query(migracaoPedidos);
+
+        app.listen(PORT, () => {
+            console.log(`Servidor rodando em http://localhost:${PORT}`);
+        });
+    } catch (erro) {
+        console.error('ERRO AO INICIAR SERVIDOR:', erro);
+        process.exit(1);
+    }
+}
+
+iniciarServidor();

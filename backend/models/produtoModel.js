@@ -2,7 +2,20 @@ const pool = require('../config/database');
 
 //função para buscar produtos
 async function buscarProdutos() {
-    const resultado = await pool.query('SELECT * FROM produto;');
+    const resultado = await pool.query(
+        `SELECT p.*,
+                pr.nome AS nome_produtor,
+                COALESCE(
+                    NULLIF(BTRIM(l.endereco), ''),
+                    CONCAT(l.cidade, ' - ', l.estado)
+                ) AS endereco_produtor,
+                l.cidade,
+                l.estado
+         FROM produto p
+         JOIN produtor pr ON pr.id_produtor = p.id_produtor
+         JOIN localizacao l ON l.id_localizacao = pr.id_localizacao
+         ORDER BY p.id_produto;`
+    );
 
     return resultado.rows;
 }

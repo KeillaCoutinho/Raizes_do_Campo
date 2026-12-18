@@ -36,7 +36,8 @@ router.get('/sessao', (req, res) => {
 
     res.json({
         mensagem: 'Existe um usuário logado!',
-        usuarioId: req.session.usuarioId
+        usuarioId: req.session.usuarioId,
+        tipoUsuario: req.session.tipoUsuario
     });
 });
 

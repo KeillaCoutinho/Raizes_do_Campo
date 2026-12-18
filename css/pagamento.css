@@ -1,0 +1,279 @@
+.resumo-pedido {
+    position: sticky;
+    top: 24px;
+
+    padding: 28px;
+
+    background:
+        radial-gradient(
+            circle at 100% 0,
+            rgba(156, 216, 140, 0.12),
+            transparent 38%
+        ),
+        rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(156, 216, 140, 0.22);
+    border-radius: 24px;
+
+    box-shadow:
+        0 22px 55px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.resumo-pedido h2 {
+    margin-bottom: 20px;
+
+    font-family: "Playfair Display", serif;
+    font-size: 1.65rem;
+}
+
+.resumo-linha {
+    color: var(--muted);
+}
+
+.resumo-linha strong {
+    color: var(--text);
+}
+
+.resumo-total {
+    align-items: center;
+
+    margin-top: 10px;
+    padding: 18px 0 20px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+.resumo-total strong {
+    color: var(--accent);
+    font-size: 1.45rem;
+}
+
+.form-pagamento {
+    margin-top: 22px;
+    padding-top: 22px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.form-pagamento fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+
+    margin: 0 0 22px;
+    padding: 0;
+
+    border: none;
+}
+
+.form-pagamento legend {
+    grid-column: 1 / -1;
+
+    margin-bottom: 10px;
+
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.form-pagamento fieldset label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 48px;
+    margin: 0;
+    padding: 10px 12px;
+
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.form-pagamento fieldset label:hover {
+    background: rgba(156, 216, 140, 0.07);
+    border-color: rgba(156, 216, 140, 0.35);
+    color: var(--text);
+    transform: translateY(-1px);
+}
+
+.form-pagamento fieldset label:has(input:checked) {
+    background: rgba(156, 216, 140, 0.14);
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(156, 216, 140, 0.12);
+}
+
+.form-pagamento fieldset input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+
+    margin: 0;
+
+    accent-color: var(--accent);
+}
+
+.form-pagamento label:not(fieldset label) {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-top: 13px;
+
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.form-pagamento input[type="text"] {
+    width: 100%;
+    padding: 13px 14px;
+
+    background: rgba(5, 14, 7, 0.78);
+    color: var(--text);
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 11px;
+
+    font: inherit;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.form-pagamento input[type="text"]::placeholder {
+    color: rgba(189, 200, 184, 0.55);
+}
+
+.form-pagamento input[type="text"]:hover,
+.form-pagamento input[type="text"]:focus {
+    background: rgba(5, 14, 7, 0.96);
+    border-color: rgba(156, 216, 140, 0.55);
+}
+
+.form-pagamento input[type="text"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(156, 216, 140, 0.13);
+}
+
+.campos-duplos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+#camposCartao {
+    animation: aparecer-campos-pagamento 180ms ease-out;
+}
+
+#infoPix {
+    padding: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(156, 216, 140, 0.14),
+            rgba(156, 216, 140, 0.06)
+        );
+    border: 1px solid rgba(156, 216, 140, 0.25);
+    border-radius: 12px;
+
+    animation: aparecer-campos-pagamento 180ms ease-out;
+}
+
+#infoPix p {
+    margin: 0;
+
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.form-pagamento .btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px 18px;
+
+    border-radius: 12px;
+
+    box-shadow: 0 12px 28px rgba(94, 168, 106, 0.22);
+}
+
+.form-pagamento .btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.status-pagamento {
+    min-height: 22px;
+    margin: 14px 0 0;
+
+    color: var(--accent);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    text-align: center;
+}
+
+@keyframes aparecer-campos-pagamento {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 760px) {
+    .resumo-pedido {
+        position: static;
+        padding: 22px 18px;
+        border-radius: 20px;
+    }
+
+    .form-pagamento fieldset {
+        grid-template-columns: 1fr;
+    }
+
+    .form-pagamento legend {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 390px) {
+    .campos-duplos {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-pagamento fieldset label,
+    .form-pagamento input[type="text"] {
+        transition: none;
+    }
+
+    #camposCartao,
+    #infoPix {
+        animation: none;
+    }
+}

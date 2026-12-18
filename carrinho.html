@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho | Raízes do Campo</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/pagamento.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="index.html" class="logo">🌱 Raízes do Campo</a>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Início</a></li>
+                <li><a href="sobre.html">Sobre</a></li>
+                <li><a href="beneficios.html">Benefícios</a></li>
+                <li><a href="produtos.html">Produtos</a></li>
+                <li><a href="contato.html">Contato</a></li>
+                <li><a href="carrinho.html" class="active">🛒 Carrinho</a></li>
+                <li><a href="perfil.html">Meu perfil</a></li>
+                <li><a href="login.html" class="nav-login">Entrar</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="pagina-carrinho">
+        <section class="carrinho-header">
+            <span class="section-tag">Seu pedido</span>
+            <h1>Carrinho <span>e pagamento</span></h1>
+            <p>Revise os itens, confirme o local de retirada e simule o pagamento.</p>
+        </section>
+
+        <div class="carrinho-layout">
+            <section class="carrinho-itens" aria-labelledby="tituloCarrinho">
+                <h2 id="tituloCarrinho">Itens do carrinho</h2>
+                <div id="listaCarrinho"></div>
+            </section>
+
+            <aside class="resumo-pedido">
+                <h2>Resumo do pedido</h2>
+                <div class="resumo-linha">
+                    <span>Subtotal</span>
+                    <strong id="subtotalCarrinho">R$ 0,00</strong>
+                </div>
+                <div class="resumo-linha">
+                    <span>Retirada</span>
+                    <strong>Grátis</strong>
+                </div>
+                <div class="resumo-total">
+                    <span>Total</span>
+                    <strong id="totalCarrinho">R$ 0,00</strong>
+                </div>
+
+                <form id="formPagamento" class="form-pagamento">
+                    <fieldset>
+                        <legend>Forma de pagamento simulada</legend>
+                        <label>
+                            <input type="radio" name="pagamento" value="cartao" checked>
+                            Cartão de crédito
+                        </label>
+                        <label>
+                            <input type="radio" name="pagamento" value="pix">
+                            Pix
+                        </label>
+                    </fieldset>
+
+                    <div id="camposCartao">
+                        <label>
+                            Número do cartão
+                            <input type="text" id="numeroCartao" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" required>
+                        </label>
+                        <label>
+                            Nome no cartão
+                            <input type="text" id="nomeCartao" maxlength="100" required>
+                        </label>
+                        <div class="campos-duplos">
+                            <label>
+                                Validade
+                                <input type="text" id="validadeCartao" maxlength="5" placeholder="MM/AA" required>
+                            </label>
+                            <label>
+                                CVV
+                                <input type="text" id="cvvCartao" inputmode="numeric" maxlength="3" placeholder="123" required>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="infoPix" hidden>
+                        <p>O Pix será apenas simulado. Nenhum valor real será cobrado.</p>
+                    </div>
+
+                    <button type="submit" id="botaoPagamento" class="btn btn-primary" disabled>
+                        Simular pagamento
+                    </button>
+                    <p id="statusPagamento" class="status-pagamento" role="status"></p>
+                </form>
+            </aside>
+        </div>
+    </main>
+
+    <script src="assets/js/script.js"></script>
+    <script src="assets/js/carrinho.js"></script>
+</body>
+</html>
