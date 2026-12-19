@@ -17,10 +17,14 @@ const pedidoRoutes = require('./routes/pedidoRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 
 const session = require('express-session');
+const PgSession = require('connect-pg-simple')(session);
 
 const app = express();
 
 const PORT = Number(process.env.PORT) || 3000;
+const emProducao = process.env.NODE_ENV === 'production';
+
+app.set('trust proxy', 1);
 app.use(express.json());
 
 app.use(cors({
@@ -43,11 +47,19 @@ app.use(cors({
 }));
 
 app.use(session({
-    secret: 'raizes-do-campo-secret',
+    store: new PgSession({
+        pool,
+        tableName: 'sessao',
+        createTableIfMissing: true
+    }),
+    secret: process.env.SESSION_SECRET || 'raizes-do-campo-secret',
     resave: false,
     saveUninitialized: false,
     cookie: {
-        maxAge: 1000 * 60 * 60 // a sessão irá durar 1 hora
+        maxAge: 1000 * 60 * 60,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: emProducao
     }
 }));
 
