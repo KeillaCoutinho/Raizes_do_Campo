@@ -126,7 +126,15 @@
                     <span>Telefone</span>
                     <strong id="user-phone">Não informado</strong>
                 </div>
+                <div id="perfil-endereco-resumo" hidden>
+                    <span>Endereço do produtor</span>
+                    <strong id="user-address">Não informado</strong>
+                </div>
             </div>
+
+            <p id="perfil-endereco-aviso" class="perfil-endereco-aviso" role="status" hidden>
+                Atualize seu endereço para que os consumidores possam encontrar seu local de retirada.
+            </p>
 
             <div class="profile-actions">
                 <button type="button" id="editar-perfil" class="btn-primary">Editar perfil</button>
@@ -147,6 +155,23 @@
                 <div class="input-group">
                     <label for="perfil-telefone">Telefone</label>
                     <input type="tel" id="perfil-telefone" maxlength="30" autocomplete="tel" placeholder="(00) 00000-0000">
+                </div>
+
+                <div id="perfil-endereco-produtor" hidden>
+                    <div class="input-group">
+                        <label for="perfil-cidade">Cidade</label>
+                        <input type="text" id="perfil-cidade" maxlength="100" autocomplete="address-level2">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="perfil-estado">Estado (UF)</label>
+                        <input type="text" id="perfil-estado" maxlength="2" autocomplete="address-level1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="perfil-endereco">Endereço do produtor</label>
+                        <input type="text" id="perfil-endereco" maxlength="200" autocomplete="street-address">
+                    </div>
                 </div>
 
                 <div class="profile-form-actions">

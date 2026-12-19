@@ -278,11 +278,38 @@ async function atualizarPerfil(req, res) {
             });
         }
 
-        const { nome, email, telefone } = req.body;
+        const {
+            nome,
+            email,
+            telefone,
+            cidade,
+            estado,
+            endereco
+        } = req.body;
 
         if (!nome || !email) {
             return res.status(400).json({
                 erro: 'Nome e email são obrigatórios'
+            });
+        }
+
+        const enderecoPreenchido =
+            [cidade, estado, endereco].some(
+                (campo) => String(campo || '').trim()
+            );
+
+        const enderecoCompleto =
+            [cidade, estado, endereco].every(
+                (campo) => String(campo || '').trim()
+            );
+
+        if (
+            req.session.tipoUsuario === 'produtor'
+            && enderecoPreenchido
+            && !enderecoCompleto
+        ) {
+            return res.status(400).json({
+                erro: 'Preencha cidade, estado e endereço juntos'
             });
         }
 
@@ -291,7 +318,10 @@ async function atualizarPerfil(req, res) {
                 req.session.usuarioId,
                 nome.trim(),
                 email.trim(),
-                telefone?.trim() || null
+                telefone?.trim() || null,
+                cidade?.trim(),
+                estado?.trim().toUpperCase(),
+                endereco?.trim()
             )
             : req.session.tipoUsuario === 'consumidor'
                 ? await consumidorModel.atualizarConsumidor(

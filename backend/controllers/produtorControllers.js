@@ -10,12 +10,15 @@ async function cadastrarProdutor(req, res) {
             email,
             telefone,
             tipo_produtor,
-            senha
+            senha,
+            cidade,
+            estado,
+            endereco
         } = req.body;
 
-        if (!nome || !email || !senha) {
+        if (!nome || !email || !senha || !cidade || !estado || !endereco) {
             return res.status(400).json({
-                erro: 'Nome, email e senha são obrigatórios'
+                erro: 'Nome, email, senha, cidade, estado e endereço são obrigatórios'
             });
         }
 
@@ -31,12 +34,14 @@ async function cadastrarProdutor(req, res) {
         const senhaHash = await bcrypt.hash(senha, 10);
 
         const produtor = await produtorModel.criarProdutor(
-            1,
             nome,
             email,
             telefone,
             tipo_produtor,
-            senhaHash
+            senhaHash,
+            cidade.trim(),
+            estado.trim().toUpperCase(),
+            endereco.trim()
         );
 
         res.status(201).json({

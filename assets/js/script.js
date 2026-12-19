@@ -1403,6 +1403,40 @@ async function excluirProduto(id_produto) {
     const formCadastro =
         document.getElementById("form-cadastro");
 
+    const camposEnderecoProdutor =
+        document.getElementById("campos-endereco-produtor");
+
+    const cadCidade =
+        document.getElementById("cad-cidade");
+
+    const cadEstado =
+        document.getElementById("cad-estado");
+
+    const cadEndereco =
+        document.getElementById("cad-endereco");
+
+
+    function atualizarCamposEnderecoProdutor() {
+        if (!camposEnderecoProdutor) return;
+
+        const tipoUsuario = document.querySelector(
+            'input[name="tipo-usuario"]:checked'
+        )?.value;
+        const mostrar = tipoUsuario === "produtor";
+
+        camposEnderecoProdutor.hidden = !mostrar;
+        [cadCidade, cadEstado, cadEndereco].forEach((campo) => {
+            if (campo) campo.required = mostrar;
+        });
+    }
+
+
+    document.querySelectorAll(
+        'input[name="tipo-usuario"]'
+    ).forEach((opcao) => {
+        opcao.addEventListener("change", atualizarCamposEnderecoProdutor);
+    });
+
 
     if (
         tabLogin &&
@@ -1490,7 +1524,6 @@ async function excluirProduto(id_produto) {
                         'input[name="tipo-login"]:checked'
                     )?.value;
 
-
                 // Verifica se escolheu o tipo
                 if (!tipoUsuario) {
 
@@ -1500,7 +1533,6 @@ async function excluirProduto(id_produto) {
 
                     return;
                 }
-
 
                 try {
 
@@ -1675,7 +1707,10 @@ async function excluirProduto(id_produto) {
                                 body: JSON.stringify({
                                     nome: nome,
                                     email: email,
-                                    senha: senha
+                                    senha: senha,
+                                    ...(tipoUsuario === "produtor"
+                                        ? { cidade, estado, endereco }
+                                        : {})
                                 })
                             }
                         );
@@ -1740,6 +1775,15 @@ async function excluirProduto(id_produto) {
     const userPhone =
         document.getElementById("user-phone");
 
+    const userAddress =
+        document.getElementById("user-address");
+
+    const perfilEnderecoResumo =
+        document.getElementById("perfil-endereco-resumo");
+
+    const perfilEnderecoAviso =
+        document.getElementById("perfil-endereco-aviso");
+
     const perfilVisualizacao =
         document.getElementById("perfil-visualizacao");
 
@@ -1760,6 +1804,18 @@ async function excluirProduto(id_produto) {
 
     const perfilTelefone =
         document.getElementById("perfil-telefone");
+
+    const perfilEnderecoProdutor =
+        document.getElementById("perfil-endereco-produtor");
+
+    const perfilCidade =
+        document.getElementById("perfil-cidade");
+
+    const perfilEstado =
+        document.getElementById("perfil-estado");
+
+    const perfilEndereco =
+        document.getElementById("perfil-endereco");
 
     const perfilStatus =
         document.getElementById("perfil-status");
@@ -2195,11 +2251,49 @@ async function excluirProduto(id_produto) {
                     userPhone.textContent = resultado.telefone || "Não informado";
                 }
 
+                if (resultado.tipoUsuario === "produtor") {
+                    if (userAddress) {
+                        userAddress.textContent =
+                            resultado.endereco
+                                ? `${resultado.endereco}, ` +
+                                    `${resultado.cidade} - ${resultado.estado}`
+                                : "Não informado";
+                    }
+
+                    if (perfilEnderecoResumo) {
+                        perfilEnderecoResumo.hidden = false;
+                    }
+
+                    if (perfilEnderecoProdutor) {
+                        perfilEnderecoProdutor.hidden = false;
+                    }
+
+                    if (perfilEnderecoAviso) {
+                        perfilEnderecoAviso.hidden =
+                            Boolean(resultado.endereco);
+                    }
+                } else {
+                    if (perfilEnderecoResumo) {
+                        perfilEnderecoResumo.hidden = true;
+                    }
+
+                    if (perfilEnderecoProdutor) {
+                        perfilEnderecoProdutor.hidden = true;
+                    }
+
+                    if (perfilEnderecoAviso) {
+                        perfilEnderecoAviso.hidden = true;
+                    }
+                }
+
                 dadosPerfil = resultado;
 
                 if (perfilNome) perfilNome.value = resultado.nome || "";
                 if (perfilEmail) perfilEmail.value = resultado.email || "";
                 if (perfilTelefone) perfilTelefone.value = resultado.telefone || "";
+                if (perfilCidade) perfilCidade.value = resultado.cidade || "";
+                if (perfilEstado) perfilEstado.value = resultado.estado || "";
+                if (perfilEndereco) perfilEndereco.value = resultado.endereco || "";
                 if (profileType) {
                     profileType.textContent = resultado.tipoUsuario === "produtor"
                         ? "Produtor"
@@ -2399,7 +2493,14 @@ async function excluirProduto(id_produto) {
                     body: JSON.stringify({
                         nome: perfilNome.value.trim(),
                         email: perfilEmail.value.trim(),
-                        telefone: perfilTelefone.value.trim()
+                        telefone: perfilTelefone.value.trim(),
+                        ...(dadosPerfil?.tipoUsuario === "produtor"
+                            ? {
+                                cidade: perfilCidade.value.trim(),
+                                estado: perfilEstado.value.trim().toUpperCase(),
+                                endereco: perfilEndereco.value.trim()
+                            }
+                            : {})
                     })
                 });
 
@@ -2413,6 +2514,18 @@ async function excluirProduto(id_produto) {
                 userName.textContent = resultado.nome;
                 userEmail.textContent = resultado.email;
                 if (userPhone) userPhone.textContent = resultado.telefone || "Não informado";
+                if (resultado.tipoUsuario === "produtor" && userAddress) {
+                    userAddress.textContent =
+                        resultado.endereco
+                            ? `${resultado.endereco}, ` +
+                                `${resultado.cidade} - ${resultado.estado}`
+                            : "Não informado";
+
+                    if (perfilEnderecoAviso) {
+                        perfilEnderecoAviso.hidden =
+                            Boolean(resultado.endereco);
+                    }
+                }
                 perfilStatus.textContent = resultado.mensagem;
                 perfilStatus.classList.add("success");
                 formPerfil.hidden = true;
@@ -2431,6 +2544,9 @@ async function excluirProduto(id_produto) {
             perfilNome.value = dadosPerfil.nome || "";
             perfilEmail.value = dadosPerfil.email || "";
             perfilTelefone.value = dadosPerfil.telefone || "";
+            perfilCidade.value = dadosPerfil.cidade || "";
+            perfilEstado.value = dadosPerfil.estado || "";
+            perfilEndereco.value = dadosPerfil.endereco || "";
             perfilStatus.textContent = "Alterações descartadas.";
             perfilStatus.className = "profile-status";
             formPerfil.hidden = true;
@@ -2439,7 +2555,14 @@ async function excluirProduto(id_produto) {
             excluirPerfil.hidden = false;
         });
 
-        [perfilNome, perfilEmail, perfilTelefone].forEach((campo) => {
+        [
+            perfilNome,
+            perfilEmail,
+            perfilTelefone,
+            perfilCidade,
+            perfilEstado,
+            perfilEndereco
+        ].forEach((campo) => {
             campo.addEventListener("input", () => {
                 cancelarPerfil.hidden = false;
             });

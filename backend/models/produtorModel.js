@@ -91,27 +91,84 @@ async function criarProducao(
 
 async function buscarProdutorPorId(id_produtor) {
     const resultado = await pool.query(
-        `SELECT id_produtor, id_localizacao, nome, email, telefone, tipo_produtor
-         FROM produtor
-         WHERE id_produtor = $1;`,
+        `SELECT p.id_produtor, p.id_localizacao, p.nome, p.email,
+                p.telefone, p.tipo_produtor,
+                l.cidade, l.estado, l.endereco
+         FROM produtor p
+         JOIN localizacao l ON l.id_localizacao = p.id_localizacao
+         WHERE p.id_produtor = $1;`,
         [id_produtor]
     );
 
     return resultado.rows[0];
 }
 
-async function atualizarProdutor(id_produtor, nome, email, telefone) {
-    const resultado = await pool.query(
-        `UPDATE produtor
-         SET nome = $1,
-             email = $2,
-             telefone = $3
-         WHERE id_produtor = $4
-         RETURNING id_produtor, id_localizacao, nome, email, telefone, tipo_produtor;`,
-        [nome, email, telefone, id_produtor]
-    );
+async function atualizarProdutor(
+    id_produtor,
+    nome,
+    email,
+    telefone,
+    cidade,
+    estado,
+    endereco
+) {
+    const client = await pool.connect();
 
-    return resultado.rows[0];
+    try {
+        await client.query('BEGIN');
+
+        const enderecoPreenchido =
+            [cidade, estado, endereco].some(Boolean);
+
+        if (enderecoPreenchido) {
+            await client.query(
+                `UPDATE localizacao
+                 SET cidade = $1,
+                     estado = $2,
+                     endereco = $3
+                 WHERE id_localizacao = (
+                    SELECT id_localizacao
+                    FROM produtor
+                    WHERE id_produtor = $4
+                 );`,
+                [cidade, estado, endereco, id_produtor]
+            );
+        }
+
+        const resultado = await client.query(
+            `UPDATE produtor
+             SET nome = $1,
+                 email = $2,
+                 telefone = $3
+             WHERE id_produtor = $4
+             RETURNING id_produtor, id_localizacao, nome, email,
+                       telefone, tipo_produtor;`,
+            [nome, email, telefone, id_produtor]
+        );
+
+        if (!resultado.rows[0]) {
+            throw new Error('Produtor não encontrado');
+        }
+
+        const localizacao = await client.query(
+            `SELECT cidade, estado, endereco
+             FROM localizacao
+             WHERE id_localizacao = $1;`,
+            [resultado.rows[0].id_localizacao]
+        );
+
+        await client.query('COMMIT');
+
+        return {
+            ...resultado.rows[0],
+            ...localizacao.rows[0]
+        };
+    } catch (erro) {
+        await client.query('ROLLBACK');
+        throw erro;
+    } finally {
+        client.release();
+    }
 }
 
 async function deletarProdutor(id_produtor) {
@@ -126,29 +183,57 @@ async function deletarProdutor(id_produtor) {
 }
 
 async function criarProdutor(
-    id_localizacao,
     nome,
     email,
     telefone,
     tipo_produtor,
-    senha
+    senha,
+    cidade,
+    estado,
+    endereco
 ) {
-    const resultado = await pool.query(
-        `INSERT INTO produtor
-        (id_localizacao, nome, email, telefone, tipo_produtor, senha)
-        VALUES ($1, $2, $3, $4, $5, $6)
-        RETURNING id_produtor, id_localizacao, nome, email, telefone, tipo_produtor;`,
-        [
-            id_localizacao,
-            nome,
-            email,
-            telefone,
-            tipo_produtor,
-            senha
-        ]
-    );
+    const client = await pool.connect();
 
-    return resultado.rows[0];
+    try {
+        await client.query('BEGIN');
+
+        const localizacao = await client.query(
+            `INSERT INTO localizacao (cidade, estado, endereco)
+             VALUES ($1, $2, $3)
+             RETURNING id_localizacao;`,
+            [cidade, estado, endereco]
+        );
+
+        const resultado = await client.query(
+            `INSERT INTO produtor
+                (id_localizacao, nome, email, telefone, tipo_produtor, senha)
+             VALUES ($1, $2, $3, $4, $5, $6)
+             RETURNING id_produtor, id_localizacao, nome, email,
+                       telefone, tipo_produtor;`,
+            [
+                localizacao.rows[0].id_localizacao,
+                nome,
+                email,
+                telefone,
+                tipo_produtor,
+                senha
+            ]
+        );
+
+        await client.query('COMMIT');
+
+        return {
+            ...resultado.rows[0],
+            cidade,
+            estado,
+            endereco
+        };
+    } catch (erro) {
+        await client.query('ROLLBACK');
+        throw erro;
+    } finally {
+        client.release();
+    }
 }
 
 
